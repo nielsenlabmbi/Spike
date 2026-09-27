@@ -21,16 +21,19 @@ function computeMUThreshold(physpath,animal,unit,exp,probeID,threshlength,thresh
 
 %construct file name
 basename=fullfile(physpath,animal,[animal '_u' unit '_' exp],[animal '_u' unit '_' exp]);
+expname=[animal '_u' unit '_' exp];
 
 %need id file for number of channels and sampling rate
 load([basename '_id.mat']); %generates id
 nChannels=sum([id.probes.nChannels]);
 
 %id may not have sampleFreq yet - add here if yes
+flagId=0;
 if ~isfield(id,'sampleFreq')
     headerName=[basename '_info.rhd'];
     header=read_Intan_Header(headerName);
     id.sampleFreq = header.sample_rate;
+    flagId=1;
 end
 
 %figure out length of recording and length  
@@ -96,7 +99,7 @@ MUthresholding.threshlength=threshlength;
 MUthresholding.date=date;
 MUthresholding.name=name;
 MUthresholding.probeNr=probeID;
-MUthresholding.exptId=[animal '_u' unit '_' exp];
+MUthresholding.exptId=expname;
 if ~isempty(varargin)
     MUthresholding.suffix=varargin{1};
 end
@@ -108,9 +111,19 @@ else
     save([basename '_p' num2str(probeID) '_MUthreshold.mat'],'MUthresholding');
 end
 
+%save id file if it didn't contain the sample frequency
+if flagId==1
+    %check whether other fields exist and add if necessary
+    if ~isfield(id,'isBR')
+        id.isBR = false;
+    end
+    if ~isfield(id,'exptId') 
+        id.exptId = expname;
+    end
+    save([basename '_id.mat'],'id');
+end
     
-if copyToZ==1
-    expname=[animal '_u' unit '_' exp];
+if copyToZ==1    
     zbase='Z:\EphysNew\processedSpikes';
 
     if ~isempty(varargin)
@@ -118,14 +131,18 @@ if copyToZ==1
     else
         save(fullfile(zbase,animal,expname,[expname '_p' num2str(probeID) '_MUthreshold.mat']),'MUthresholding');
     end
+
+    if flagId==1
+        save(fullfile(zbase,animal,expname,[expname '_id.mat']),'id');
+    end
     
 end
 
 %add SpikeFiles folder if necessary
 if isempty(varargin)
-    spkbase=fullfile(physpath,animal,[animal '_u' unit '_' exp],'SpikeFiles');
+    spkbase=fullfile(physpath,animal,expname,'SpikeFiles');
 else
-    spkbase=fullfile(physpath,animal,[animal '_u' unit '_' exp],['SpikeFiles_' varargin{1}]);
+    spkbase=fullfile(physpath,animal,expname,['SpikeFiles_' varargin{1}]);
 end
 
 if ~exist(spkbase,'dir')

@@ -9,7 +9,8 @@ function MUThreshTrialData(physpath,animal,unit,exp,probeId,eventType,eId,baseTi
 %unit: unit id (string)
 %exp: exp id (string)
 %probeId: probe id (number)
-%eventType: id - decimal number for event; ch - 'on' for 1 selected channel
+%eventType: id - decimal number for event; ch - 'on' for 1 selected
+%channel; chdiff - difference for that channel
 %eId: either decimal number for trigger event, or channel number
 %baseTime: time before event to include (in s)
 %stimTime: time after event to include (in s)
@@ -32,6 +33,8 @@ function MUThreshTrialData(physpath,animal,unit,exp,probeId,eventType,eId,baseTi
 %baseFrate: firing rate in baseline period
 %stimNspike: number of spikes in stimulus period
 %stimFrate: firing rate in stimulus period
+%avgRateCond: average rate per unique condition, baseline corrected 
+%semRateCond: sem per unique condition, baseline corrected
 %
 %structure MUinfo
 %fields
@@ -60,11 +63,20 @@ stimSample=round(stimTime*id.sampleFreq);
 
 
 %find events
-if strcmp(eventType,'id')
-    eventIdx=find(trialInfo.eventId==eId);
-else
-    eventIdx=find(trialInfo.eventCh(:,eId)==1);
+switch eventType
+    case 'id'
+        eventIdx=find(trialInfo.eventId==eId);
+    case 'ch'
+        eventIdx=find(trialInfo.eventCh(:,eId)==1);
+    case 'chdiff'
+        diffCh=diff(trialInfo.eventCh(:,eId));
+        diffCh=[0;diffCh]; %to restore same length as eventTimes
+        eventIdx=find(diffCh==1);
+    otherwise
+        disp('event type not supported!')
+        return;
 end
+
 
 %loop through channels and events to get data
 %we're using the sorted channels here as overall organization to make the next scripts easier 
