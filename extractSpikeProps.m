@@ -38,6 +38,8 @@ function extractSpikeProps(expFolder,animalID,unitID,expID,probeID,name,copyToZ,
 % - spkTimesDet: spike times for detection channels
 % - detCh: id of detection channel
 % - detChSort: id of detection channel, sorted according to Z and shank
+% - detChJitter: id of detection channel plus jitter
+% - detChSortJitter: detChSort plus jitter
 % - NDuplicate: for each spike, number of channels (across the entire probe) with a simultaneously
 % detected spike
 % - flagDuplicate: detection of one spike as separate events on
@@ -284,6 +286,7 @@ for i=1:id.probes(probeID).nChannels
         
         spk.chListAll(spkCount:spkCount+Nspikes-1)=num2cell(chList,2);
         
+        
         %entries wit spikes x 1
         spk.comXMinDet(spkCount:spkCount+Nspikes-1)=comXMin;
         spk.comZMinDet(spkCount:spkCount+Nspikes-1)=comZMin;
@@ -294,6 +297,8 @@ for i=1:id.probes(probeID).nChannels
         spk.spkTimesDet(spkCount:spkCount+Nspikes-1)=spkTimes;
         spk.detCh(spkCount:spkCount+Nspikes-1)=detChIdx;
         spk.detChSort(spkCount:spkCount+Nspikes-1)=detChIdxSort;
+        spk.detChJitter(spkCount:spkCount+Nspikes-1)=detChIdx+rand(Nspikes,1)-0.5;
+        spk.detChSortJitter(spkCount:spkCount+Nspikes-1)=detChIdxSort+rand(Nspikes,1)-0.5;
         
         spkCount=spkCount+Nspikes;
         

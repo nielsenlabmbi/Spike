@@ -13,9 +13,11 @@ function extractSpikes(expFolder,animalID,unitID,expID,probeID,name,copyToZ,MUfl
 % overlap between files
 % parts - number of segments to divide the data file into
 % JobID - current segment to process; starts with 0
-% varargin -  2 options: 'id'+id (avoids loading the id file for batch processing); 
+% varargin -  3 options: 
+%             'id'+id (avoids loading the id file for batch processing);
 %             'tSuffix'+suffix for threshold file, as in threshold_XXX (so multiple versions can
-%             exist)
+%                exist)
+%             'spkRadius'+number - overrides default spikeRadius 
 
 % output (saved in matlab file)
 % spikeData - structure with fields (one per detection channel)
@@ -35,7 +37,7 @@ function extractSpikes(expFolder,animalID,unitID,expID,probeID,name,copyToZ,MUfl
 settings.refrTime=1; %timeout before and after large minima in ms
 settings.refrCross=0.5; %timeout after threshold crossing in ms
 settings.spikeSamplesT=[0.5 0.83]; %in ms, corresponds to [15 25] setting before, assuming 30k rate
-settings.spikeRadius=50; %distance radius over which to extract spike waveforms
+settings.spikeRadius=50; %distance radius over which to extract spike waveforms, can be changed with varargin
 settings.offsetSamples=800; %this used to be partsOverlapSamples; overlap between files (increased to avoid filtering artefact)
 settings.legacyFlag=legacyFlag; %for bookkeeping
 
@@ -58,6 +60,10 @@ if ~isempty(varargin)
     if ~isempty(idx)
         loadId=0;
         id=varargin{idx+1};
+    end
+    idx=find(strcmp(varargin,'spkRadius'));
+    if ~isempty(idx)
+        settings.spikeRadius=varargin{idx+1};
     end
 end
 
