@@ -124,10 +124,8 @@ SUinfo.dom=trialInfo.dom;
 SUinfo.domval=trialInfo.domval;
 SUinfo.blankId=trialInfo.blankId;
 SUinfo.triallist=trialInfo.triallist;
-if ~isempty(varargin)
-    SUinfo.tSuffix=varargin{1};
-end
-SUinfo.sortfile=sortName;
+[~,name,~]=fileparts(sortName);
+SUinfo.sortfile=name;
 SUinfo.sortdate=spkSort.info.date;
 SUinfo.sortname=spkSort.info.name;
 
